@@ -252,6 +252,61 @@
   max-width: 30rem;
 }
 
+/* staggered entrance for page sections */
+main section { animation: rise-in .6s cubic-bezier(.2,.8,.2,1) both; }
+main section:nth-of-type(2) { animation-delay: .08s; }
+main section:nth-of-type(3) { animation-delay: .16s; }
+
+/* light sweep across the main buttons */
+@keyframes shine { 0%, 65% { background-position: 220% 0; } 100% { background-position: -120% 0; } }
+main .bg-primary:is(a, button) {
+  background-image: linear-gradient(110deg, transparent 40%, oklch(1 0 0 / 0.45) 50%, transparent 60%);
+  background-size: 250% 100%;
+  animation: shine 3.6s ease-in-out infinite;
+}
+main :is(a, button):active { transform: scale(0.98); }
+
+/* slow aurora glow drifting behind every screen */
+@keyframes aurora {
+  0% { transform: translate3d(-6%, -3%, 0) rotate(0deg); }
+  50% { transform: translate3d(6%, 4%, 0) rotate(8deg); }
+  100% { transform: translate3d(-6%, -3%, 0) rotate(0deg); }
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(34rem 24rem at 20% 25%, oklch(0.75 0.15 200 / 0.16), transparent 70%),
+    radial-gradient(30rem 26rem at 80% 30%, oklch(0.65 0.2 300 / 0.14), transparent 70%),
+    radial-gradient(32rem 24rem at 55% 85%, oklch(0.72 0.18 45 / 0.10), transparent 70%);
+  animation: aurora 22s ease-in-out infinite;
+}
+
+/* flowing colour in gradient headlines */
+@keyframes hue-flow { to { background-position: 200% 0; } }
+.text-gradient {
+  background-image: linear-gradient(90deg, var(--primary), var(--primary-2), oklch(0.75 0.18 300), var(--primary));
+  background-size: 200% 100%;
+  animation: hue-flow 6s linear infinite;
+}
+
+/* cards lift and glow under the pointer */
+@media (hover: hover) {
+  main :is(a, li > div).rounded-2xl, main a.rounded-3xl {
+    transition: translate 0.25s, box-shadow 0.25s, border-color 0.25s, background-color 0.25s;
+  }
+  main :is(a, li > div).rounded-2xl:hover, main a.rounded-3xl:hover {
+    translate: 0 -3px;
+    box-shadow: 0 14px 34px -16px oklch(0.75 0.16 215 / 0.65);
+  }
+}
+
+/* breathing glow around the scanner panels */
+main .hud-corners { animation: glow-pulse 4s ease-in-out infinite; }
+
 /* music seek bar */
 .music-range {
   -webkit-appearance: none;

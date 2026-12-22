@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/common/States";
 import { detectDamage, getInferenceMode, MODE_LABEL } from "@/services/ai/damageDetectionService";
 import { prepareImage, saveReport, type ReportSource } from "@/lib/reports";
 import { DamageEditor } from "@/components/damage/DamageEditor";
+import { ScanProgress } from "@/components/damage/ScanProgress";
 import type { DamageDetection } from "@/types";
 import { fetchVehicles, readSelectedVehicleId } from "@/lib/queries";
 import { VehiclePicker } from "@/components/vehicle/VehiclePicker";
@@ -47,6 +48,7 @@ function ScanScreen() {
   const vehicles = useQuery({ queryKey: ["vehicles"], queryFn: fetchVehicles });
   const mode = useQuery({ queryKey: ["inference-mode"], queryFn: getInferenceMode });
   const hasAi = mode.data !== undefined && mode.data !== "demo";
+  const analysing = busy?.startsWith("AI") ?? false;
 
   useEffect(() => {
     const list = vehicles.data ?? [];
@@ -243,7 +245,9 @@ function ScanScreen() {
 
       {photo && !review ? (
         <div className="sticky bottom-24 z-20 mx-3 rounded-3xl glass px-3 py-3 shadow-[var(--shadow-raised)]">
-          {busy ? (
+          {analysing ? (
+            <ScanProgress />
+          ) : busy ? (
             <div className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden />
               <span aria-live="polite">{busy}</span>

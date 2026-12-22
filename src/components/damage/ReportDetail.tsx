@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileCheck2, FileDown, Loader2, PencilRuler, Share2, Trash2, Wrench } from "lucide-react";
 import { ClaimHelper } from "@/components/damage/ClaimHelper";
-import { downloadReportPdf } from "@/lib/pdf-report";
+import { downloadReportPdf, shareReportPdf } from "@/lib/pdf-report";
 import { SEVERITY_COLOR } from "@/components/damage/DamageImageViewer";
 import { DamageEditor } from "@/components/damage/DamageEditor";
 import { updateDetections } from "@/lib/reports";
@@ -20,8 +20,7 @@ import { RepairGuidance } from "@/components/damage/RepairGuidance";
 import { fetchGuides, fetchReport } from "@/lib/queries";
 import { estimateRepairCost, fetchRepairCosts } from "@/lib/repair-cost";
 import { getVehicleImageUrl } from "@/lib/vehicle-storage";
-import { damageLabel, formatDate, formatRange, severityLabel } from "@/lib/format";
-import { shareText } from "@/services/notification/notificationService";
+import { damageLabel, formatDate, severityLabel } from "@/lib/format";
 import type { DamageDetection, DamageType, Severity } from "@/types";
 
 interface DetectionRow {
@@ -140,44 +139,30 @@ export function ReportDetail({ reportId, backTo }: { reportId: string; backTo: s
 
   const estimate = estimateRepairCost(detections, costs.data ?? []);
 
-  async function handleShare() {
-    const summary = [
-      "Car Sense AI — Vehicle Damage Report",
-      data ? `Date: ${formatDate(data.created_at)}` : "",
-      ...detections.map(
-        (detection) =>
-          `• ${damageLabel(detection.class)} on ${detection.part.replace(/_/g, " ")} — ${severityLabel(detection.severity)} ${detection.confidence < 1 ? `(${Math.round(detection.confidence * 100)}% confidence)` : ''}`,
-      ),
-      `Authorized service center: ${formatRange(estimate.showroom.min, estimate.showroom.max)}`,
-      `Local mechanic: ${formatRange(estimate.local_mechanic.min, estimate.local_mechanic.max)}`,
-      "Estimated costs only. Actual prices may vary.",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    const outcome = await shareText({ title: "Vehicle Damage Report", text: summary });
-    if (outcome === "shared") toast.success("Report shared.");
-    else if (outcome === "copied") toast.success("Report summary copied.");
-    else if (outcome === "unsupported") toast.error("Sharing is not available on this device.");
-  }
-
-  async function handlePdf() {
+  async function makePdf(action: "share" | "download") {
     if (!data) return;
     setPdfBusy(true);
     try {
-      await downloadReportPdf({
+      const input = {
         reportId: data.id,
         createdAt: data.created_at,
         source: data.source,
         summary: data.summary ?? null,
         vehicle: data.vehicles,
-        imageUrl,
+        imageUrl: imageUrl ?? (imagePath ? await getVehicleImageUrl(imagePath) : null),
         imageWidth: data.image_width || natural?.w || 0,
         imageHeight: data.image_height || natural?.h || 0,
         detections,
         estimate,
-      });
-      toast.success("PDF report downloaded.");
+      };
+      if (action === "download") {
+        await downloadReportPdf(input);
+        toast.success("PDF report downloaded.");
+      } else {
+        const outcome = await shareReportPdf(input);
+        if (outcome === "shared") toast.success("PDF report shared.");
+        else if (outcome === "downloaded") toast.success("PDF saved. Attach it from your downloads.");
+      }
     } catch {
       toast.error("The PDF could not be created.");
     } finally {
@@ -279,7 +264,7 @@ export function ReportDetail({ reportId, backTo }: { reportId: string; backTo: s
             <Button variant="outline" className="min-h-14 flex-col gap-1 text-xs" onClick={() => setEditing(true)}>
               <PencilRuler className="size-4" aria-hidden /> Edit damage
             </Button>
-            <Button variant="outline" className="min-h-14 flex-col gap-1 text-xs" onClick={handlePdf} disabled={pdfBusy}>
+            <Button variant="outline" className="min-h-14 flex-col gap-1 text-xs" onClick={() => void makePdf("download")} disabled={pdfBusy}>
               {pdfBusy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <FileDown className="size-4" aria-hidden />} PDF report
             </Button>
             <Button variant="outline" className="min-h-14 flex-col gap-1 text-xs" onClick={() => setClaimOpen(true)} disabled={detections.length === 0}>
@@ -333,9 +318,9 @@ export function ReportDetail({ reportId, backTo }: { reportId: string; backTo: s
             </Link>
           </Button>
           <div className="flex gap-2">
-            <Button variant="outline" className="min-h-12 flex-1" onClick={handleShare}>
-              <Share2 className="size-4" aria-hidden />
-              Share Report
+            <Button variant="outline" className="min-h-12 flex-1" onClick={() => void makePdf("share")} disabled={pdfBusy}>
+              {pdfBusy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Share2 className="size-4" aria-hidden />}
+              Share PDF report
             </Button>
             <Button variant="ghost" className="min-h-12" onClick={handleDelete}>
               <Trash2 className="size-4" aria-hidden />

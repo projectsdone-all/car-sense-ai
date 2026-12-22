@@ -4,6 +4,7 @@
 // across every screen, with lock-screen controls via the Media Session API.
 // ─────────────────────────────────────────────────────────────────────────────
 import { useSyncExternalStore } from "react";
+import { BUILTIN_TRACKS, isBuiltin, renderTrack } from "@/lib/builtin-tracks";
 
 export interface Track {
   id: string;
@@ -160,9 +161,9 @@ export function usePlayer(): PlayerState {
 
 async function refreshLibrary() {
   try {
-    setState({ library: await listTracks(), loaded: true });
+    setState({ library: [...(await listTracks()), ...BUILTIN_TRACKS], loaded: true });
   } catch {
-    setState({ loaded: true });
+    setState({ library: BUILTIN_TRACKS, loaded: true });
   }
 }
 export const loadLibrary = refreshLibrary;
@@ -219,7 +220,9 @@ function audio(): HTMLAudioElement | null {
 export async function playTrack(track: Track) {
   const a = audio();
   if (!a) return;
-  const blob = await run<Blob | undefined>(BLOBS, "readonly", (s) => s.get(track.id) as IDBRequest<Blob | undefined>);
+  const blob = isBuiltin(track.id)
+    ? renderTrack(track.id)
+    : await run<Blob | undefined>(BLOBS, "readonly", (s) => s.get(track.id) as IDBRequest<Blob | undefined>);
   if (!blob) return;
   if (currentUrl) URL.revokeObjectURL(currentUrl);
   currentUrl = URL.createObjectURL(blob);

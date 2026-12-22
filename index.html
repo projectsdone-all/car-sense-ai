@@ -19,7 +19,15 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- shown instantly, replaced as soon as the app starts -->
+      <style>
+        .boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d1220;color:#e8edf5;font:600 18px system-ui,sans-serif}
+        .boot i{width:44px;height:44px;border-radius:50%;border:3px solid #22304a;border-top-color:#3fd8e8;animation:boot .8s linear infinite}
+        @keyframes boot{to{transform:rotate(360deg)}}
+      </style>
+      <div class="boot" role="status"><i></i>Car Sense AI</div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

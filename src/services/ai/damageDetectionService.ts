@@ -13,6 +13,7 @@ import { compressImage } from "@/lib/image";
 const API_URL = import.meta.env["VITE_AI_API_URL"] as string | undefined;
 const KEY_STORE = "carsense.geminiKey";
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const TIMEOUT_MS = 25_000;
 
 export type InferenceMode = "yolo" | "server" | "browser-key" | "demo";
 
@@ -96,18 +97,16 @@ async function toBase64(blob: Blob): Promise<string> {
 }
 
 async function geminiDirect(image: string, mimeType: string, key: string): Promise<GeminiPayload> {
-  // Try the main model, then a lighter backup. Retry once on "high demand" / rate-limit errors.
-  const body = JSON.stringify({
-    contents: [{ role: "user", parts: [{ inline_data: { mime_type: mimeType, data: image } }, { text: GEMINI_PROMPT }] }],
-    generationConfig: { temperature: 0.1, responseMimeType: "application/json" },
-  });
+  // Main model first, then a lighter backup. Low "thinking" keeps the answer fast,
+  // and a stuck or busy model hands over to the backup straight away.
   let lastError = "AI service error";
   for (const model of MODELS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body,
+        body: requestBody(model, image, mimeType),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok) {
@@ -115,12 +114,22 @@ async function geminiDirect(image: string, mimeType: string, key: string): Promi
         return JSON.parse(text) as GeminiPayload;
       }
       lastError = d?.error?.message ?? `AI service responded with ${r.status}`;
-      const busy = r.status === 429 || r.status === 500 || r.status === 503;
-      if (!busy) break;
-      if (attempt === 0) await new Promise((res) => setTimeout(res, 1500));
+    } catch (e) {
+      lastError = (e as Error).name === "TimeoutError" ? "The AI took too long." : (e as Error).message;
     }
   }
   throw new DamageDetectionError("The AI is busy right now. Please tap Try again in a minute. (" + lastError + ")");
+}
+
+/** Gemini 3 models accept a thinking level: "minimal" (Flash-Lite) or "low" (Flash) is the quick setting. */
+function requestBody(model: string, image: string, mimeType: string) {
+  const thinking = model.startsWith("gemini-3")
+    ? { thinkingConfig: { thinkingLevel: model.includes("lite") ? "minimal" : "low" } }
+    : {};
+  return JSON.stringify({
+    contents: [{ role: "user", parts: [{ inline_data: { mime_type: mimeType, data: image } }, { text: GEMINI_PROMPT }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: "application/json", ...thinking },
+  });
 }
 
 async function geminiServer(image: string, mimeType: string): Promise<GeminiPayload> {

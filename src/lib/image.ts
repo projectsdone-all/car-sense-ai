@@ -1,4 +1,4 @@
-const MAX_EDGE = 1600;
+const MAX_EDGE = 1280;
 
 /** Downscale + JPEG-compress before upload so we never push huge phone photos to storage. */
 export async function compressImage(file: File): Promise<File> {
@@ -16,7 +16,7 @@ export async function compressImage(file: File): Promise<File> {
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob((result) => resolve(result), "image/jpeg", 0.82),
+      canvas.toBlob((result) => resolve(result), "image/jpeg", 0.8),
     );
     if (!blob) return file;
     return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });

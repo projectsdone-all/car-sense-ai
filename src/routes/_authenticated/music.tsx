@@ -199,7 +199,7 @@ function MusicScreen() {
         <div className="lg:col-span-7">
           <Section
             title={`Playlist${player.library.length ? ` · ${player.library.length}` : ""}`}
-            action={player.library.length ? <span className="text-xs text-muted-foreground">{formatSize(totalSize)} on device</span> : undefined}
+            action={totalSize ? <span className="text-xs text-muted-foreground">{formatSize(totalSize)} on device</span> : undefined}
           >
             {!player.loaded ? (
               <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
@@ -244,6 +244,7 @@ function MusicScreen() {
                             </span>
                           </span>
                         </button>
+                        {track.size > 0 ? (
                         <button
                           type="button"
                           onClick={() => {
@@ -255,6 +256,7 @@ function MusicScreen() {
                         >
                           <Trash2 className="size-4" aria-hidden />
                         </button>
+                        ) : null}
                       </div>
                     </li>
                   );
@@ -263,7 +265,7 @@ function MusicScreen() {
             )}
           </Section>
           <p className="px-4 pb-4 text-xs text-muted-foreground">
-            Tip: name files like “Artist - Song.mp3” to show the artist. Songs stay private on this device and are never uploaded.
+            Four original drive tracks are built in. Tip: name your files like “Artist - Song.mp3” to show the artist. Songs stay private on this device and are never uploaded.
           </p>
         </div>
       </div>
