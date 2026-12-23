@@ -107,6 +107,7 @@ function ProfileScreen() {
 
       </div>
       <div>
+      {mode.data && mode.data !== "server" ? (
       <Section title="Detection engine">
         <div className="rounded-2xl border border-border bg-surface backdrop-blur-xl px-4 py-3 shadow-card">
           <div className="flex gap-3">
@@ -160,6 +161,7 @@ function ProfileScreen() {
           ) : null}
         </div>
       </Section>
+      ) : null}
 
       <Section>
         <Button variant="outline" className="min-h-12 w-full" onClick={signOut}>

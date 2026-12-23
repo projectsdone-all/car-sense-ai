@@ -131,7 +131,7 @@ async function buildReportPdf(input: PdfReportInput) {
   // vehicle details grid
   const v = input.vehicle;
   const method =
-    input.source === "gemini" ? "Gemini vision AI" : input.source === "edited" ? "AI, reviewed by owner" : input.source === "api" ? "YOLOv8 model" : input.source === "manual" ? "Marked by owner" : "Demo inference";
+    input.source === "gemini" ? "AI" : input.source === "edited" ? "AI, reviewed by owner" : input.source === "api" ? "YOLOv8 model" : input.source === "manual" ? "Marked by owner" : "Demo inference";
   const worst = ["severe", "moderate", "minor"].find((s) => input.detections.some((d) => d.severity === s));
   const details: [string, string][] = [
     ["Vehicle", v ? [v.brand, v.model, v.year ? `(${v.year})` : ""].filter(Boolean).join(" ") || "-" : "Not specified"],

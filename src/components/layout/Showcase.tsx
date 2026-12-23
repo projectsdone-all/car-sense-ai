@@ -12,7 +12,7 @@ const FEATURES = [
 
 const STEPS = [
   { n: "01", title: "Snap", text: "Take or upload a photo of the damaged area." },
-  { n: "02", title: "Detect", text: "Gemini vision marks every damaged part with a box." },
+  { n: "02", title: "Detect", text: "AI marks every damaged part with a box." },
   { n: "03", title: "Review", text: "Fix the type, part or severity — or draw a missed box." },
   { n: "04", title: "Act", text: "Get the estimate, repair guide and the nearest workshop." },
 ];

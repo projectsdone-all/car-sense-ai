@@ -124,7 +124,7 @@ function ScanScreen() {
 
   return (
     <AppScreen>
-      <PageHeader title="Scan Vehicle" description={mode.data ? MODE_LABEL[mode.data] : "Checking AI…"} backTo="/" />
+      <PageHeader title="Scan Vehicle" description={mode.data && mode.data !== "server" ? MODE_LABEL[mode.data] : undefined} backTo="/" />
 
       {mode.data === "demo" ? (
         <p className="mx-4 mt-4 rounded-2xl border border-[oklch(0.84_0.14_85/0.3)] bg-[oklch(0.84_0.14_85/0.08)] px-3.5 py-2.5 text-xs text-muted-foreground">

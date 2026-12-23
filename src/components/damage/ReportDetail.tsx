@@ -236,7 +236,7 @@ export function ReportDetail({ reportId, backTo }: { reportId: string; backTo: s
         {!editing ? (
           <p className="mt-2 text-xs text-muted-foreground">
             {data.source === "gemini"
-              ? "Assessed by Gemini vision AI. Something missing or wrong? Tap Edit damage to correct it."
+              ? "Assessed by AI. Something missing or wrong? Tap Edit damage to correct it."
               : data.source === "edited"
                 ? "AI result corrected by you."
                 : data.source === "manual"

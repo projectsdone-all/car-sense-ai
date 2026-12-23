@@ -109,10 +109,12 @@ export function Sidebar() {
             Scan to try it on mobile
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-xl px-1 text-[11px] text-muted-foreground">
-          <span className={"size-2 rounded-full " + (aiOn ? "bg-primary shadow-[0_0_8px_var(--primary)]" : "bg-[oklch(0.84_0.14_85)]")} />
-          {mode.data ? MODE_LABEL[mode.data] : "Checking AI…"}
-        </div>
+        {mode.data && mode.data !== "server" ? (
+          <div className="flex items-center gap-2 rounded-xl px-1 text-[11px] text-muted-foreground">
+            <span className={"size-2 rounded-full " + (aiOn ? "bg-primary shadow-[0_0_8px_var(--primary)]" : "bg-[oklch(0.84_0.14_85)]")} />
+            {mode.data ? MODE_LABEL[mode.data] : "Checking AI…"}
+          </div>
+        ) : null}
         <Link to="/profile" className={linkBase + " border border-border"} activeProps={{ className: "!text-primary !border-primary/40" }}>
           <span className="flex size-8 items-center justify-center rounded-full bg-accent text-primary">
             <User className="size-4" aria-hidden />
